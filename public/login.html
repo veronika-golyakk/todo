@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вход — Todo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="card" style="max-width: 400px; margin: 100px auto">
+      <h2 style="text-align: center; margin-top: 0">Вход / Регистрация</h2>
+
+      <form id="authForm">
+        <div style="margin-bottom: 12px">
+          <input
+            name="username"
+            placeholder="Логин"
+            required
+            style="width: 100%; padding: 10px; box-sizing: border-box"
+          />
+        </div>
+        <div style="margin-bottom: 12px">
+          <input
+            name="password"
+            type="password"
+            placeholder="Пароль"
+            required
+            style="width: 100%; padding: 10px; box-sizing: border-box"
+          />
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 16px">
+          <button
+            type="button"
+            data-action="login"
+            style="flex: 1; padding: 10px; cursor: pointer"
+          >
+            Войти
+          </button>
+          <button
+            type="button"
+            data-action="register"
+            style="flex: 1; padding: 10px; cursor: pointer"
+          >
+            Регистрация
+          </button>
+        </div>
+
+        <p
+          id="msg"
+          style="
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            min-height: 20px;
+          "
+        ></p>
+      </form>
+    </div>
+
+    <script>
+      const form = document.getElementById("authForm");
+      const msg = document.getElementById("msg");
+
+      async function handleAuth(action) {
+        const formData = Object.fromEntries(new FormData(form));
+        msg.textContent = "Обработка...";
+        msg.style.color = "gray";
+
+        try {
+          const res = await fetch(`/api/auth/${action}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            msg.textContent = data.error || "Произошла ошибка";
+            msg.style.color = "red";
+          } else {
+            msg.textContent = "Успешно! Перенаправление...";
+            msg.style.color = "green";
+            if (data.token) {
+              localStorage.setItem("token", data.token);
+            } else {
+              throw new Error("Сервер не вернул токен");
+            }
+            setTimeout(() => {
+              location.href = "/";
+            }, 500);
+          }
+        } catch (err) {
+          msg.textContent = "Ошибка сети. Проверь, запущен ли сервер.";
+          msg.style.color = "red";
+          console.error(err);
+        }
+      }
+
+      document
+        .querySelector('button[data-action="login"]')
+        .addEventListener("click", () => handleAuth("login"));
+      document
+        .querySelector('button[data-action="register"]')
+        .addEventListener("click", () => handleAuth("register"));
+    </script>
+  </body>
+</html>
