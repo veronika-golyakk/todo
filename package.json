@@ -6,8 +6,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "echo \"tests will be added on CI step\" && exit 0",
-    "generate-keys": "node scripts/generate-keys.js"
+    "generate-keys": "node scripts/generate-keys.js",
+    "lint": "eslint src/**/*.js",
+    "test": "node tests/smoke.test.js"
   },
   "keywords": [],
   "author": "",
